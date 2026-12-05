@@ -1,4 +1,4 @@
-import { nextTick } from 'vue';
+import { KeepAlive, nextTick, ref } from 'vue';
 import { mount } from '@vue/test-utils';
 import { beforeEach, expect, it, vi, describe } from 'vitest';
 import { Affix } from '@tdesign/components';
@@ -7,6 +7,33 @@ describe('Affix', () => {
   vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
     cb(performance.now());
     return 1;
+  });
+
+  it('can schedule another layout after KeepAlive cancels a pending frame', async () => {
+    const active = ref(true);
+    const affix = ref<InstanceType<typeof Affix>>();
+    const wrapper = mount(() => <KeepAlive>{active.value ? <Affix ref={affix}>Content</Affix> : null}</KeepAlive>);
+    const request = vi.mocked(window.requestAnimationFrame);
+    const cancel = vi.spyOn(window, 'cancelAnimationFrame');
+    try {
+      await nextTick();
+      request.mockImplementationOnce(() => 17);
+      (affix.value as unknown as { handleScroll: () => void }).handleScroll();
+
+      active.value = false;
+      await nextTick();
+      expect(cancel).toHaveBeenCalledWith(17);
+
+      active.value = true;
+      await nextTick();
+      await nextTick();
+      const previousCalls = request.mock.calls.length;
+      (affix.value as unknown as { handleScroll: () => void }).handleScroll();
+      expect(request.mock.calls).toHaveLength(previousCalls + 1);
+    } finally {
+      wrapper.unmount();
+      cancel.mockRestore();
+    }
   });
 
   describe('props', () => {

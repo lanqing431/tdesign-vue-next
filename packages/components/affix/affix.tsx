@@ -107,6 +107,8 @@ export default defineComponent({
       off(window, 'resize', handleScroll);
       if (rAFId) {
         window.cancelAnimationFrame(rAFId);
+        rAFId = 0;
+        ticking.value = false;
       }
       isBind.value = false;
     };
