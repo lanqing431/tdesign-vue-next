@@ -12,13 +12,10 @@ export default defineComponent({
 
     /** 内容计算相关逻辑 start */
     const displayCount = computed(() => {
-      let count = renderTNodeJSX('count');
-
-      if (Number.isNaN(Number(count))) {
-        return count;
-      }
-      count = Number(props.count);
-      return count > props.maxCount ? `${props.maxCount}+` : count;
+      const count = renderTNodeJSX('count');
+      const numericCount = Number(count);
+      if (Number.isNaN(numericCount)) return count;
+      return numericCount > props.maxCount ? `${props.maxCount}+` : numericCount;
     });
 
     const getOffset = () => {

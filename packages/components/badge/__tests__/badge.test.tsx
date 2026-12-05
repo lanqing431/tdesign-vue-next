@@ -61,6 +61,23 @@ describe('Badge', () => {
       expect(wrapper.text()).toBe('Tdesign');
     });
 
+    it('formats the numeric value returned by a count renderer', async () => {
+      const wrapper = mount(
+        <Badge count={() => '125'} maxCount={99}>
+          Inbox
+        </Badge>,
+      );
+      try {
+        expect(wrapper.get('sup').text()).toBe('99+');
+        await wrapper.setProps({ count: () => '0' });
+        expect(wrapper.find('sup').exists()).toBe(false);
+        await wrapper.setProps({ count: () => 'New' });
+        expect(wrapper.get('sup').text()).toBe('New');
+      } finally {
+        wrapper.unmount();
+      }
+    });
+
     it('dot[true]', () => {
       const wrapper = mount(
         <Badge dot count={2}>
