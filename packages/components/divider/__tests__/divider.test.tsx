@@ -115,6 +115,12 @@ describe('Divider', () => {
       const wrapperNumber = mount(<Divider size={30} />);
       expect(wrapperNumber.attributes('style')).toContain('margin: 30px 0px;');
 
+      (['horizontal', 'vertical'] as const).forEach((layout) => {
+        const wrapper = mount(<Divider layout={layout} size={0} />);
+        expect((wrapper.element as HTMLElement).style.marginTop).toBe('0px');
+        expect((wrapper.element as HTMLElement).style.marginLeft).toBe('0px');
+      });
+
       // vertical
       const wrapperVertical = mount(<Divider layout="vertical" size="40px" />);
       expect(wrapperVertical.attributes('style')).toContain('margin: 0px 40px;');

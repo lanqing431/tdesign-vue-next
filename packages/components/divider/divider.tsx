@@ -24,7 +24,7 @@ export default defineComponent({
         },
       ];
       const dividerWrapperStyle = computed(() => {
-        if (props.size) {
+        if (props.size || props.size === 0) {
           const margin = isHorizontal.value ? `${pxCompat(props.size)} 0` : `0 ${pxCompat(props.size)}`;
           return { margin };
         }
