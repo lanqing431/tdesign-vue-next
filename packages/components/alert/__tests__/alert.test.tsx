@@ -8,7 +8,7 @@ import {
   ErrorCircleFilledIcon,
   InfoCircleFilledIcon,
 } from 'tdesign-icons-vue-next';
-import { Fragment, nextTick } from 'vue';
+import { Fragment, nextTick, ref } from 'vue';
 import log from '@tdesign/common-js/log/index';
 import { Alert } from '@tdesign/components/alert';
 
@@ -278,9 +278,10 @@ describe('Alert', () => {
       expect(alert.classes()).toContain('t-alert--');
     });
 
-    it('renderDescription height truthy branch (collapsed)', async () => {
+    it('clears the measured description height when collapsing is disabled', async () => {
+      const maxLine = ref(2);
       const wrapper = mount(() => (
-        <Alert title="height truthy collapsed" maxLine={2}>
+        <Alert title="height truthy collapsed" maxLine={maxLine.value}>
           <span>line1</span>
           <span>line2</span>
           <span>line3</span>
@@ -299,6 +300,11 @@ describe('Alert', () => {
 
       // 折叠态：style.height 应设置为 descHeight（mounted 时记录的 description.offsetHeight）
       expect((description.element as HTMLElement).style.height).eq('0px');
+
+      maxLine.value = 0;
+      await nextTick();
+      expect((description.element as HTMLElement).style.height).eq('');
+      expect(description.text()).toContain('line4');
     });
 
     it('renderDescription height truthy branch (expanded)', async () => {

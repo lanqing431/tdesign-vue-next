@@ -118,6 +118,8 @@ export default defineComponent({
         // 展开
         height &&
           (descriptionRef.value.style.height = `${height * (contentLength - props.maxLine) + descHeight.value}px`);
+      } else if (descriptionRef.value) {
+        descriptionRef.value.style.height = '';
       }
 
       // 如果需要折叠，则元素之间补<br/>；否则不补
