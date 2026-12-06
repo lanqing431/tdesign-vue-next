@@ -33,6 +33,7 @@ export default defineComponent({
       }
       return null;
     };
+    let removeScrollListener: (() => void) | undefined;
     onMounted(() => {
       containerRef.value = getContainer(props.container) as HTMLElement;
       let visibleHeight: number;
@@ -51,7 +52,8 @@ export default defineComponent({
       } else {
         scrollDOM = containerRef.value;
       }
-      containerRef.value.onscroll = () => {
+      const container = containerRef.value;
+      const updateVisibility = () => {
         const scrollTop = scrollDOM?.scrollTop;
         if (scrollTop >= visibleHeight) {
           visible.value = true;
@@ -60,10 +62,12 @@ export default defineComponent({
           visible.value = false;
         }
       };
+      container.addEventListener('scroll', updateVisibility);
+      removeScrollListener = () => container.removeEventListener('scroll', updateVisibility);
     });
 
     onBeforeUnmount(() => {
-      containerRef.value.onscroll = null;
+      removeScrollListener?.();
     });
 
     return () => {

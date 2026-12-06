@@ -244,40 +244,43 @@ describe('BackTop', () => {
 
       // Scroll past threshold - should become visible
       container.scrollTop = 100;
-      if (container.onscroll) {
-        container.onscroll(new Event('scroll'));
-      }
+      container.dispatchEvent(new Event('scroll'));
       await nextTick();
+
+      expect(wrapper.classes()).toContain('t-back-top--show');
 
       // Scroll back below threshold - should become invisible
       container.scrollTop = 30;
-      if (container.onscroll) {
-        container.onscroll(new Event('scroll'));
-      }
+      container.dispatchEvent(new Event('scroll'));
       await nextTick();
 
+      expect(wrapper.classes()).not.toContain('t-back-top--show');
+      wrapper.unmount();
       document.body.removeChild(container);
     });
 
-    it('cleans up scroll listener on unmount', async () => {
+    it('preserves the host scroll handler and other BackTop instances', async () => {
       const container = document.createElement('div');
-      Object.defineProperty(container, 'onscroll', {
-        writable: true,
-        value: null,
-      });
-      document.body.appendChild(container);
+      const onScroll = vi.fn();
+      container.onscroll = onScroll;
+      const first = mount(<BackTop container={() => container} visibleHeight={50} />);
+      const second = mount(<BackTop container={() => container} visibleHeight={50} />);
 
-      const wrapper = mount(<BackTop container={() => container}></BackTop>);
+      container.scrollTop = 100;
+      container.dispatchEvent(new Event('scroll'));
       await nextTick();
+      expect(onScroll).toHaveBeenCalledTimes(1);
+      expect(first.classes()).toContain('t-back-top--show');
+      expect(second.classes()).toContain('t-back-top--show');
 
-      // Verify scroll listener was added
-      expect(container.onscroll).toBeTruthy();
-
-      // Unmount and verify cleanup
-      wrapper.unmount();
-      expect(container.onscroll).toBeNull();
-
-      document.body.removeChild(container);
+      first.unmount();
+      container.scrollTop = 0;
+      container.dispatchEvent(new Event('scroll'));
+      await nextTick();
+      expect(onScroll).toHaveBeenCalledTimes(2);
+      expect(second.classes()).not.toContain('t-back-top--show');
+      second.unmount();
+      expect(container.onscroll).toBe(onScroll);
     });
   });
 
