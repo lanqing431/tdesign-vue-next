@@ -80,6 +80,11 @@ export function useKeyboardControl({
         break;
       case 'Enter':
         if (hoverIndex.value === -1) break;
+        if (!innerPopupVisible.value) {
+          setInnerPopupVisible(true, { e });
+          break;
+        }
+        if (!selectPanelRef.value) break;
 
         let finalOptions =
           selectPanelRef.value.isVirtual && isFilterable.value && virtualFilteredOptions.value.length
@@ -89,11 +94,6 @@ export function useKeyboardControl({
             : filteredOptions.value;
 
         if (!finalOptions.length) finalOptions = optionsList.value;
-        if (!innerPopupVisible.value) {
-          setInnerPopupVisible(true, { e });
-          break;
-        }
-
         if (!multiple) {
           const selectedOptions = getSelectedOptions(finalOptions[hoverIndex.value].value);
           setInnerValue(finalOptions[hoverIndex.value].value, {

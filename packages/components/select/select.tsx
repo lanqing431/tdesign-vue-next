@@ -550,7 +550,7 @@ export default defineComponent({
           props.onClear?.({ e });
         },
         onEnter: (val, { e }) => {
-          // onEnter和handleKeyDown的Enter事件同时触发，需要通过setTimeout设置先后
+          handleKeyDown(e);
           setTimeout(() => {
             props.onEnter?.({ inputValue: `${innerInputValue.value}`, e, value: innerValue.value });
             handleCreate();

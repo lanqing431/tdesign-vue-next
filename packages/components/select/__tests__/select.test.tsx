@@ -719,6 +719,22 @@ describe('Select', () => {
   });
 
   describe('scenarios', () => {
+    describe('keyboard selection', () => {
+      // Issue: https://github.com/Tencent/tdesign-vue-next/issues/7167
+      it('selects the highlighted option on Enter', async () => {
+        const onChange = vi.fn();
+        const wrapper = mount(Select, {
+          props: { options: simpleOptions, popupVisible: true, filterable: true, onChange },
+        });
+        await vi.waitFor(() => expect(document.querySelector('.t-select-option')).toBeTruthy());
+        const input = wrapper.get('input');
+        await input.trigger('keydown', { key: 'ArrowDown', code: 'ArrowDown' });
+        await input.trigger('keydown', { key: 'Enter', code: 'Enter' });
+        expect(onChange).toHaveBeenCalledExactlyOnceWith('1', expect.objectContaining({ trigger: 'check' }));
+        wrapper.unmount();
+      });
+    });
+
     describe('scroll to selected option when reopening dropdown', () => {
       // Issue: https://github.com/Tencent/tdesign-vue-next/issues/6281
       it('scrolls grouped options to the selected item', async () => {
